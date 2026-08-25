@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 Laberinto de Grafos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="stars stars2"></div>
+    <div class="stars stars3"></div>
+
+    <!-- =========================
+         PANTALLA DE INICIO
+         ========================= -->
+    <div class="pantalla-inicio" id="pantallaInicio">
+        <div class="inicio-box glass">
+            <h1 class="titulo-inicio">
+                <span class="letra" style="--i:0">L</span><span class="letra" style="--i:1">A</span><span class="letra" style="--i:2">B</span><span class="letra" style="--i:3">E</span><span class="letra" style="--i:4">R</span><span class="letra" style="--i:5">I</span><span class="letra" style="--i:6">N</span><span class="letra" style="--i:7">T</span><span class="letra" style="--i:8">O</span>
+            </h1>
+            <p class="inicio-subtitulo">🎮 Encuentra el camino más corto en el grafo</p>
+            
+            <!-- Explicación del Grafo -->
+            <div class="info-grafo">
+                <h2>✨ ¿Qué es un Grafo?</h2>
+                <p>
+                    Un <strong>grafo</strong> es una <span class="destacado">estructura de datos no lineal</span> compuesta por 
+                    <span class="nodo-texto">🔵 nodos (vértices)</span> y 
+                    <span class="arista-texto">➖ aristas (líneas)</span> que conectan dichos nodos 
+                    para representar <strong>relaciones entre objetos</strong>.
+                </p>
+                <p>
+                    En este laberinto, cada <strong>pasillo</strong> = nodo, cada <strong>conexión</strong> = arista. 
+                    ¡Encuentra el camino más corto de 🟢 a 🔴!
+                </p>
+            </div>
+
+            <!-- Reglas del Juego -->
+            <div class="reglas-juego">
+                <h2>📋 Reglas</h2>
+                <ul>
+                    <li>🎮 Usa <strong>↑ ↓ ← →</strong> o <strong>WASD</strong> para moverte</li>
+                    <li>🚫 Las paredes moradas bloquean el paso</li>
+                    <li>🏆 Llega en la <strong>menor cantidad de pasos</strong> para hacer récord</li>
+                    <li>✨ "Camino Óptimo" muestra la mejor ruta</li>
+                </ul>
+            </div>
+
+            <!-- Input de nombre -->
+            <div class="input-nombre">
+                <label for="nombreJugador">👤 Ingresa tu nombre para empezar:</label>
+                <input type="text" id="nombreJugador" placeholder="Tu nombre aquí..." maxlength="20">
+                <button class="btn-jugar" onclick="comenzarJuego()">🎮 JUGAR</button>
+                <p class="hint-enter">💡 Presiona <kbd>Enter</kbd> para jugar</p>
+            </div>
+
+            <!-- Tabla de mejores -->
+            <div class="tabla-mejores">
+                <div class="tabla-header">
+                    <h3>🏆 Mejores Jugadores</h3>
+                    <button class="btn-eliminar-datos" onclick="confirmarEliminar()" title="Eliminar todos los datos guardados">
+                        🗑️ Borrar Datos
+                    </button>
+                </div>
+                <div id="tablaMejores">Cargando...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================
+         PANTALLA DE JUEGO (solo el juego)
+         ========================= -->
+    <div class="pantalla-juego" id="pantallaJuego" style="display: none;">
+        <header class="game-header">
+            <div class="jugador-info">
+                <span class="jugador-label">👤 Jugador:</span>
+                <span class="jugador-nombre" id="nombreMostrado">-</span>
+            </div>
+            <button class="btn-cambiar-jugador" onclick="cambiarJugador()" title="Cambiar jugador">
+                🔄 Cambiar
+            </button>
+        </header>
+
+        <main class="game-main">
+            <div class="hud">
+                <div class="stat">
+                    <span class="stat-icon">👣</span>
+                    <div class="stat-info">
+                        <span class="stat-label">Pasos</span>
+                        <span class="stat-value" id="pasos">0</span>
+                    </div>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">⭐</span>
+                    <div class="stat-info">
+                        <span class="stat-label">Tu Récord</span>
+                        <span class="stat-value" id="record">-</span>
+                    </div>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">⏱️</span>
+                    <div class="stat-info">
+                        <span class="stat-label">Tiempo</span>
+                        <span class="stat-value" id="tiempo">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="canvas" width="450" height="450"></canvas>
+                
+                <!-- Pantalla de Resultados al Ganar -->
+                <div class="resultado-overlay" id="resultadoOverlay">
+                    <div class="resultado-box glass">
+                        <div class="resultado-emoji" id="resultadoEmoji">🎉</div>
+                        <h2 class="resultado-titulo" id="resultadoTitulo">¡VICTORIA!</h2>
+                        <p class="resultado-subtitulo" id="resultadoSubtitulo">¡Lo lograste!</p>
+                        
+                        <div class="resultado-stats">
+                            <div class="resultado-stat">
+                                <span class="resultado-stat-icon">👣</span>
+                                <span class="resultado-stat-label">Tus pasos</span>
+                                <span class="resultado-stat-value" id="resultadoPasos">0</span>
+                            </div>
+                            <div class="resultado-stat">
+                                <span class="resultado-stat-icon">✨</span>
+                                <span class="resultado-stat-label">Óptimo</span>
+                                <span class="resultado-stat-value" id="resultadoOptimo">0</span>
+                            </div>
+                            <div class="resultado-stat">
+                                <span class="resultado-stat-icon">⏱️</span>
+                                <span class="resultado-stat-label">Tiempo</span>
+                                <span class="resultado-stat-value" id="resultadoTiempo">00:00</span>
+                            </div>
+                            <div class="resultado-stat">
+                                <span class="resultado-stat-icon">⭐</span>
+                                <span class="resultado-stat-label">Tu récord</span>
+                                <span class="resultado-stat-value" id="resultadoRecord">0</span>
+                            </div>
+                        </div>
+
+                        <div class="resultado-logro" id="resultadoLogro">
+                            <p id="textoLogro">¡Bien jugado!</p>
+                        </div>
+
+                        <div class="resultado-botones">
+                            <h3>¿Qué quieres hacer?</h3>
+                            <button class="btn-resultado btn-mismo" onclick="jugarMismo()">
+                                <span class="btn-resultado-icon">🔄</span>
+                                <div>
+                                    <strong>Jugar otra vez</strong>
+                                    <small>Como <span id="nombreMismo">-</span></small>
+                                </div>
+                            </button>
+                            <button class="btn-resultado btn-nuevo-jugador" onclick="jugarNuevo()">
+                                <span class="btn-resultado-icon">👤</span>
+                                <div>
+                                    <strong>Cambiar jugador</strong>
+                                    <small>Ingresar otro nombre</small>
+                                </div>
+                            </button>
+                            <button class="btn-resultado btn-volver-inicio" onclick="volverInicio()">
+                                <span class="btn-resultado-icon">🏠</span>
+                                <div>
+                                    <strong>Volver al inicio</strong>
+                                    <small>Ver tabla de récords</small>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controles-movil">
+                <button class="dpad-btn dpad-up" onclick="moverMovil('arriba')">▲</button>
+                <div class="dpad-medio">
+                    <button class="dpad-btn dpad-left" onclick="moverMovil('izquierda')">◄</button>
+                    <button class="dpad-btn dpad-down" onclick="moverMovil('abajo')">▼</button>
+                    <button class="dpad-btn dpad-right" onclick="moverMovil('derecha')">►</button>
+                </div>
+            </div>
+
+            <div class="botones-accion">
+                <button class="btn-accion btn-nuevo" onclick="nuevoLaberinto()">
+                    <span class="btn-icon">🎲</span> Nuevo
+                </button>
+                <button class="btn-accion btn-optimo" onclick="mostrarCaminoOptimo()">
+                    <span class="btn-icon">✨</span> Óptimo
+                </button>
+                <button class="btn-accion btn-reiniciar" onclick="reiniciar()">
+                    <span class="btn-icon">🔄</span> Reiniciar
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
